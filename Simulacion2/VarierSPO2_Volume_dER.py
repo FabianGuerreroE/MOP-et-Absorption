@@ -176,7 +176,6 @@ if cargar_datos:
     datos_guardados = np.load(archivo_resultados)
     MOPath = datos_guardados['MOPath']
     intensite = datos_guardados['intensite']
-    print("¡Datos cargados exitosamente! Procediendo a generar las gráficas...\n")
 
 else:
     MOPath = np.zeros([len(SPO2),len(Longueur),2,len(d_ER)])
@@ -206,6 +205,6 @@ else:
                         MOPath[S,L-2,p,d],intensite[S,L-2,p,d],fotondetectes[S,L-2,p,d],photonsEnMoelle[S,L-2,p,d] = Simulation(noFotones,resolution,vol,Emi1,Recep1,Coefficients,centre_x,centre_y)
                     compter = compter+1
                     print(f'############   SIMULATION  : {compter}/{total} ##############')
-    print("\nGuardando resultados en disco...")
+    print("\nSauvegarde des résultats")
     np.savez(archivo_resultados, MOPath=MOPath, photonsEnMoelle=photonsEnMoelle, intensite=intensite, fotondetectes=fotondetectes, SPO2=SPO2, Longueur=Longueur)
-    print(f"¡Resultados guardados exitosamente en '{archivo_resultados}'!\n")
+    print(f"Résultats sauvegardes dans '{archivo_resultados}'!\n")
