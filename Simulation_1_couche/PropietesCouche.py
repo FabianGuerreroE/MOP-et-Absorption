@@ -102,7 +102,7 @@ def propietes_1Couche (phase,SpO2,ConcentrationTotal,onde_idx : int) -> list:
         
         #__________________________________________________________________________
         #Modification de MUs avec sang
-        #propietesBase[1,1] = V_f[1]*mus_sang[onde_idx-1]+(1-V_f[1])*propietesBase[1,1]
+        propietesBase[1,1] = V_f[1]*mus_sang[onde_idx-1]+(1-V_f[1])*propietesBase[1,1]
         #propietesBase[7][1] = V_f[7]*mus_sang[onde_idx-1]+(1-V_f[7])*propietesBase[7][1]
         
     
