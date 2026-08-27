@@ -219,8 +219,8 @@ else:
 
 Emi2 = [Ex,Ey,Ez]
 Recep2 = [Rx,Ry,Rz,tailleRx]
-flujo_4d2,trayectorias_parciales2 = Simulation(resolution,vol,Emi2,Recep2,Coefficients,centre_x,centre_y)
-"""
+flujo_4d,trayectorias_parciales2 = Simulation(resolution,vol,Emi2,Recep2,Coefficients,centre_x,centre_y)
+
 Gris2 = 0
 Blanche2 = 0
 Total = len(trayectorias_parciales2)
@@ -236,7 +236,7 @@ print(f"Photons ayant traversé la matière gris: {Gris2}")
 print(f"Photons ayant traversé la matière Blanche: {Blanche2}")
 
 #----------------------------------------------------------------------
-flujo_4d_banane = np.zeros(nx,ny,nz,50])
+flujo_4d_banane = np.zeros([nx,ny,nz,50])
 for i in range(50):
     for j in range(50):
         flujo_4d_banane[:,:,:,i] = flujo_4d_banane[:,:,:,i]+flujo_4d[:,:,:,i]*flujo_4d2[:,:,:,j]
@@ -320,4 +320,3 @@ plt.title('Trajet optique avec chemin moyen calculé')
 # Graficamos las estrellas
 plt.plot(Ey, Ex, 'g*', markersize=15, label='Emisor NIRS') 
 plt.plot(Ry, Rx, 'b*', markersize=15, label='Detector NIRS')
-"""

@@ -59,7 +59,7 @@ E950 = np.array([
 # _____________________________________________________________________________
 #   FRACTIONS VASCULAIRES Vf PAR TISSU  (fraction de volume occupée par sang)
 
-V_fs = np.array([0.0,0.017285714285714286])
+V_fs = np.array([0.0,0.02192857143])
 
 # ── Sang total : μs [mm⁻¹]  (valeur fixe NIR, faiblement dépendante de λ)
 mus_sang = np.array([75.0, 72.0, 70.0, 68.0, 62.0])   # mm⁻¹
