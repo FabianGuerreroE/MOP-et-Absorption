@@ -9,11 +9,11 @@ import numpy as np
 import pmcx
 import matplotlib.pyplot as plt
 
-plt.close('all')
+#plt.close('all')
 
-resolution = 0.3 #1mm
+resolution = 0.2 #1mm
 volx, voly, volz = 34,34,44 #44 mm par coté
-distance_ER = 10 #Distance entre Emeteur et Recepteur en mm.
+distance_ER = 4.4 #Distance entre Emeteur et Recepteur en mm.
 d_ER = distance_ER/resolution
 tailleRx = 5/resolution #5mm de rayon pour le recepteur
 nx, ny, nz = int(volx/resolution),int(voly/resolution),int(volz/resolution)
@@ -93,7 +93,7 @@ cfg['prop'] = E770
 
 cfg['srcpos'] = [Rx,Ry, Rz]
 cfg['srcdir'] = [np.sqrt((rayon_os/resolution)**2-(d_ER/2)**2)/(rayon_os/resolution), d_ER/(2*rayon_os/resolution), 0.0] # Apuntando directo hacia abajo (eje Z positivo)
-cfg['nphoton'] = 1e5            # Lanzar 10000 fotones para prueba rápida
+cfg['nphoton'] = 1e7            # Lanzar 10000 fotones para prueba rápida
 
 # Posición del fotodetector (A una distancia 'd' de la fuente)
 # detectorpos tiene el formato: [x, y, z, radio_del_detector]
