@@ -100,6 +100,7 @@ cfg['nphoton'] = 1e7            # Lanzar 10000 fotones para prueba rápida
 cfg['detpos'] = [[Ex,Ey, Ez, tailleRx]]
 cfg['savedetflag'] = 'dpw'
 cfg['issaveref'] = 0
+
 cfg['unitinmm'] = resolution
 
 
