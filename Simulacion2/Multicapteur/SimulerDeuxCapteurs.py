@@ -7,7 +7,7 @@ Created on Wed Sep  2 11:52:05 2026
 import numpy as np
 import pmcx
 
-def SimulationDeuxCapteurs(nPhotons,resolution,vol,Emeteur,Recepteur1,Recepteur2,Propietes,cx,cy):
+def SimulationDeuxCapteurs(nPhotons,resolution,vol,couches,Emeteur,Recepteur1,Recepteur2,Propietes,cx,cy):
     """
     Paramètres
     ----------
@@ -15,6 +15,7 @@ def SimulationDeuxCapteurs(nPhotons,resolution,vol,Emeteur,Recepteur1,Recepteur2
     resolution : taille du voxel en millimètres
     vol : np.array avec différentes valeurs à chaque position spécifiant le 
     type de tissu que le voxel représente
+    couches : quantité de couches à simuler (np.max(vol))
     Emeteur : np.array de 3 éléments avec la position de l'émetteur ordonnée 
     comme suit : [position x, position y, position z]
     Recepteur 1: np.array de 4 éléments avec la position du récepteur le plus proche
@@ -31,11 +32,20 @@ def SimulationDeuxCapteurs(nPhotons,resolution,vol,Emeteur,Recepteur1,Recepteur2
 
     Retours
     -------
-    MOP : flottant qui contient la longueur du chemin moyen parcouru par les 
-    photons.
-    intensite_normalisee : flottant contenant la valeur normalisée de la somme
-    des poids des photons (somme des poids des photons détectés divisée par
-    la quantité totale de photons émis).
+    MOP : tableau qui contient la longueur du chemin moyen parcouru par les 
+    photons dans chaque couche pour les deux récepteurs, il est organisée de la
+    façon suivante :
+        MOP[0,x] : MOP totale pour le capteur x+1
+        MOP[1:couches,x] : MOP de chaque couche (1:couches) pour le capteur x+1
+        x varie entre 0 et 1.
+    intensite_normalisee : tableau contenant la valeur normalisée de la somme
+    des poids des photons reçus (somme des poids des photons détectés divisée par
+    la quantité totale de photons émis) dans chaque capteur.
+    QuantitePhotons : tableau contenant la quantité des photons reçus dans chaque
+    capteur.
+    photonsMoelle : tableau contenant la quantité des photons ayant traversé la
+    moelle épiniere.
+    
     """
     
     # ==========================================
@@ -80,11 +90,16 @@ def SimulationDeuxCapteurs(nPhotons,resolution,vol,Emeteur,Recepteur1,Recepteur2
     cfg['issaveref'] = 0
     cfg['issave2pt'] = 0
     cfg['unitinmm'] = resolution
+    cfg['seed'] = 1648335518  # Semilla entera fija
 
     # ==========================================
     # EXÉCUTION DE LA SIMULATION
     # ==========================================
     res = pmcx.run(cfg)
+    MOP = np.zeros([couches+1,2])
+    intensite_normalisee = np.zeros(2)
+    QuantitePhotons = np.zeros(2)
+    photonsMoelle = np.zeros(2)
 
     if 'detp' in res and len(res['detp']) > 0:
         photons_bruts = res['detp']
@@ -104,6 +119,7 @@ def SimulationDeuxCapteurs(nPhotons,resolution,vol,Emeteur,Recepteur1,Recepteur2
         # Extraire les IDs des détecteurs (1 pour R1, 2 pour R2)
         detid = photons_detectes['detid'].flatten()
         distances = photons_detectes['ppath'] # Shape: (N_photons, N_milieux)
+        n, m = distances.shape
 
         # Calcul des poids exacts atténués par Beer-Lambert
         poids_photons = pmcx.detweight(photons_detectes, prop=np.array(cfg['prop']), unitinmm=cfg['unitinmm'])
@@ -118,6 +134,7 @@ def SimulationDeuxCapteurs(nPhotons,resolution,vol,Emeteur,Recepteur1,Recepteur2
         for d_idx, d_name in zip([1,2], ["Récepteur 1 (Canal Court)", "Récepteur 2 (Canal Long)"]):
             mask = (detid == d_idx)
             n_detectes = np.sum(mask)
+            QuantitePhotons[d_idx-1] = n_detectes
 
             print(f"\n--- {d_name} (ID {d_idx}) ---")
             print(f"Photons captés : {n_detectes}")
@@ -125,23 +142,27 @@ def SimulationDeuxCapteurs(nPhotons,resolution,vol,Emeteur,Recepteur1,Recepteur2
             if n_detectes > 0:
                 poids_capteur = poids_photons[mask]
                 ppath_capteur = distances[mask, :]
+                photonsMoelle[d_idx-1] = np.sum(ppath_capteur[:, m-2] > 1)
 
                 # Intensité totale reçue (Somme des poids normalisés)
                 intensite_totale = np.sum(poids_capteur)
                 print(f"Intensité totale détectée (I) : {intensite_totale:.6e}")
+                intensite_normalisee[d_idx-1] = intensite_totale/nPhotons
 
                 # MOP pondéré par les poids des photons
                 #MOP = 
                 chemin_total_par_photon = np.sum(ppath_capteur, axis=1) * resolution # en mm
                 mop_pondere = np.sum(chemin_total_par_photon * poids_capteur) / intensite_totale
+                MOP[0,d_idx-1] = mop_pondere
                 print(f"MOP pondéré : {mop_pondere:.3f} mm")
                 
                 # Chemins moyens par couche de tissu (DPF partiel)
                 ppath_moyen_par_couche = np.sum(ppath_capteur * poids_capteur[:, np.newaxis], axis=0) * resolution / intensite_totale
                 for couche_id, mop_couche in enumerate(ppath_moyen_par_couche):
-                    if mop_couche > 0.001:
-                        print(f"  └ Couche {couche_id} : {mop_couche:.3f} mm")
+                    MOP[couche_id+1,d_idx-1] = mop_couche
             else:
                 print("Aucun photon détecté pour ce récepteur.")
     else:
         print("Aucun photon détecté lors de la simulation.")
+    
+    return MOP, intensite_normalisee, QuantitePhotons, photonsMoelle 

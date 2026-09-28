@@ -249,9 +249,16 @@ plt.show()
 #===========================================
 # Pearson
 #===========================================
-from scipy import pearsonr
+from scipy.stats import pearsonr
 As_plana = A_s_sms.flatten()
 Ar_plana = A_R_sms.flatten()
+
+coef_pearson, p_valor = pearsonr(As_plana, Ar_plana)
+
+print("--- CORRELATION DE PEARSON ---")
+print(f"Coefficient de Pearson: {coef_pearson:.4f}")
+print("*(1.0 es identique, 0.0 il n\’y a pas de rélation, -1.0 ils sont oppossésn")
+
 # ==========================================
 # Cross Corr
 # ==========================================
@@ -277,3 +284,35 @@ print("--- CORRELACIÓN CRUZADA 2D ---")
 print(f"Similitud máxima (Normalizada): {similitude:.4f}")
 print(f"Desfase detectado (Y, X): ({desfase_y}, {desfase_x}) píxeles")
 print("*(Si el desfase es 0,0, las superficies están perfectamente alineadas en su punto de mayor similitud)*")
+
+mu_eff_t = np.sqrt(3*mu_a_t*(mu_a_t+(1-PO[:,2])*mu_s_t))
+a_sms = mu_s_t/(mu_s_t*(1-PO[:,2])+mu_a_t)#
+z0_sms = 1/mu_s_t#np.zeros(3)#
+Reff = -1.440*PO[:,3]**(-2)+0.710*PO[:,3]**(-1)+0.668+0.0636*PO[:,3]
+R_i = 1#(1+Reff)/(1-Reff)
+z_b_sms = 2*R_i/(3*(mu_s_t*(1-PO[:,2])+mu_a_t))
+r1_sms = np.zeros([len(d_ER),len(Saturation),3])
+r2_sms = np.zeros([len(d_ER),len(Saturation),3])
+Rcw_sms = np.zeros([len(Saturation),3,len(d_ER)])
+
+for i in range(3):
+    for j in range(len(Saturation)):
+        r1_sms[:,j,i] = np.sqrt(z0_sms[i]**2+d_ER**2)
+        r2_sms[:,j,i] = np.sqrt(d_ER**2+(z0_sms[i]+2*z_b_sms[j,i])**2)
+        Rcw_sms[j,i,:] = a_sms[j,i]/(4*np.pi)*(z0_sms[i]*(mu_eff_t[j,i]+1/r1_sms[:,j,i])*np.exp(-r1_sms[:,j,i]*mu_eff_t[j,i])/(r1_sms[:,j,i]**2)
+                                           +(2*z_b_sms[j,i]+z0_sms[i])*(mu_eff_t[j,i]+1/r2_sms[:,j,i])*(np.exp(-r2_sms[:,j,i]*mu_eff_t[j,i])/(r2_sms[:,j,i]**2)))
+
+X_Dist, Y_SPO2 = np.meshgrid(d_ER, Saturation)
+fig = plt.figure(figsize=(16, 9))
+for j in range(3):
+    ax1 = fig.add_subplot(1, 3, j+1, projection='3d')
+    surf1 = ax1.plot_surface(X_Dist,Y_SPO2 * 100, Rcw_sms[:,j,:], 
+                             cmap='viridis', edgecolor='none', alpha=0.9)#
+    
+    ax1.set_xlabel('$d_{ER}$ (mm)')
+    ax1.set_ylabel('SpO2 (%)')
+    ax1.set_zlabel('$R_{CW}$')
+    ax1.set_title(f'Réflectance de {lambdas[j]}', fontsize=14)
+    ax1.view_init(elev=25, azim=-55)
+plt.subplots_adjust(bottom=0.1, left=0.1, right=0.9, wspace=0.2)
+plt.show()

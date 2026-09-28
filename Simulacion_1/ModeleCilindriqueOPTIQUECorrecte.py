@@ -9,13 +9,12 @@ import numpy as np
 import pmcx
 import matplotlib.pyplot as plt
 
-#plt.close('all')
 
 resolution = 0.2 #1mm
 volx, voly, volz = 34,34,44 #44 mm par coté
 distance_ER = 4.4 #Distance entre Emeteur et Recepteur en mm.
 d_ER = distance_ER/resolution
-tailleRx = 5/resolution #5mm de rayon pour le recepteur
+tailleRx = 0.9/resolution #5mm de rayon pour le recepteur
 nx, ny, nz = int(volx/resolution),int(voly/resolution),int(volz/resolution)
 vol = np.zeros((nx, ny, nz), dtype=np.uint8)
 

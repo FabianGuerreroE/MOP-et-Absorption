@@ -109,6 +109,7 @@ def calcular_posiciones_ER(coupe_2d, centre_x, d_ER_voxels):
     return Ex, Ey, Rx, Ry
 
 if __name__ == '__main__':
+    plt.close('all')
     vol, nx, ny, nz, centre_x, centre_y, coupe_2d = crear_volumen_anatomico(0.01, 0.08)
     couleurs_tissus = {
         1: [0.5, 0.5, 0.5, 0.25], 2: [0.8, 0.7, 0.5, 0.35],

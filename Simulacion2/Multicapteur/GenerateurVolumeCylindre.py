@@ -7,9 +7,7 @@ Générateur de volume 3D à partir de cylindres de differentes tailles.
 Applique l'échelle physique pour redimensionner dynamiquement les voxels.
 """
 import numpy as np
-from PIL import Image
 import matplotlib.pyplot as plt
-import os
 import matplotlib.patches as mpatches
 
 def creer_volume_cylindrique(resolution, volz):
@@ -56,7 +54,7 @@ def creer_volume_cylindrique(resolution, volz):
     
     return vol,nx,ny,nz,centre_x,centre_y, coupe_2d
     
-def calculer_positions_ER(d_SR1,d_SR2, centre_x, centre_y, resolution,rayon_os,volz):
+def calculer_positions_ER1R2(d_SR1,d_SR2, centre_x, centre_y, resolution,rayon_os,volz):
 
     """
     d_SR1 = distance entre l'émetteur et le récepteur le plus proche
@@ -88,6 +86,8 @@ def calculer_positions_ER(d_SR1,d_SR2, centre_x, centre_y, resolution,rayon_os,v
     R2z = Ez
     return Ex, Ey, Ez, R1x, R1y,R1z, R2x, R2y, R2z
 
+#-----------------------------------------------------------------------------------------
+
 if __name__ == '__main__':
     vol, nx, ny, nz, centre_x, centre_y, coupe_2d = creer_volume_cylindrique(0.01, 0.08)
     couleurs_tissus = {
@@ -113,7 +113,6 @@ if __name__ == '__main__':
     
     legend_elements = [
         mpatches.Patch(facecolor=couleurs_tissus[1], label='Os'),
-        mpatches.Patch(facecolor=couleurs_tissus[2], label='Os spongieux'),
         mpatches.Patch(facecolor=couleurs_tissus[3], label='Épidural'),
         mpatches.Patch(facecolor=couleurs_tissus[4], label='Dure-mère'),
         mpatches.Patch(facecolor=couleurs_tissus[5], label='LCR'),
